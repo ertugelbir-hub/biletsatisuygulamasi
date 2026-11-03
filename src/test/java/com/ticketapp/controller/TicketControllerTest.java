@@ -11,6 +11,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
@@ -24,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = TicketController.class)
 @AutoConfigureMockMvc(addFilters = false) // Testte security filtrelerini kapatıyoruz
+@ActiveProfiles("test")
 class TicketControllerTest {
 
     @Autowired
@@ -32,12 +34,23 @@ class TicketControllerTest {
     @MockBean
     TicketService ticketService;
 
+    @MockBean
+    com.ticketapp.repository.SeatRepository seatRepository;
+
+    @MockBean
+    org.springframework.messaging.simp.SimpMessagingTemplate messagingTemplate;
+
     // SecurityConfig içindeki bean'ler için mock'lar
     @MockBean
     com.ticketapp.security.JwtAuthFilter jwtAuthFilter;
 
     @MockBean
     com.ticketapp.security.JwtService jwtService;
+    @MockBean
+    com.ticketapp.repository.TicketRepository ticketRepository;
+
+    @MockBean
+    com.ticketapp.service.PdfService pdfService;
 
     /**
      * 1) Mutlu senaryo:

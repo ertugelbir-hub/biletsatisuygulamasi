@@ -4,6 +4,8 @@ import com.ticketapp.dto.EventRequest;
 import com.ticketapp.dto.SalesReport;
 import com.ticketapp.entity.Event;
 import com.ticketapp.entity.Seat;
+import com.ticketapp.repository.EventRepository;
+import com.ticketapp.repository.SeatRepository;
 import com.ticketapp.service.EventService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -21,17 +23,16 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import com.ticketapp.repository.SeatRepository;
-import com.ticketapp.entity.Seat;
+
 import java.time.LocalDateTime;
 import java.util.List;
-import com.ticketapp.repository.EventRepository;
 
 import static com.ticketapp.config.SwaggerExamples.*;
+
 @Tag(name = "Events", description = "Etkinlik oluşturma, listeleme ve yönetim işlemleri")
 @RestController
 @RequestMapping("/api/events")
-@Validated // <-- Parametre doğrulamaları için şart
+@Validated
 public class EventController {
 
     private final EventService service;
@@ -42,7 +43,7 @@ public class EventController {
         this.seatRepo = seatRepo;
         this.eventRepository = eventRepository;
     }
-    // CREATE (body doğrulaması)
+    //
     @Operation(summary = "Event oluştur (ADMIN)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Oluşturuldu",
@@ -141,7 +142,7 @@ public class EventController {
     }
     @GetMapping("/{id}/seats")
     public ResponseEntity<List<Seat>> getEventSeats(@PathVariable Long id) {
-        return ResponseEntity.ok(seatRepo.findByEventIdOrderByRowNameAscSeatNumberAsc(id));
+        return ResponseEntity.ok(seatRepo.findByEventIdOrderByIdAsc(id));
     }
 
 

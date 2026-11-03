@@ -116,7 +116,7 @@ public class ReportController {
             summary = "All-time satış özeti (tek etkinlik)",
             description = "eventId ile tek bir etkinliğin tüm zaman satışlarını (sold/remaining/revenue) döner."
     )
-    // GET /api/reports/sales/alltime?eventId=1
+
     @ApiResponse(responseCode = "200", description = "Başarılı")
     @GetMapping("/alltime")
     @PreAuthorize("hasRole('ADMIN')")

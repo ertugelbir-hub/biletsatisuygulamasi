@@ -23,8 +23,6 @@ public class Event implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // columnDefinition = "TEXT" veya "VARCHAR(255)" diyerek
-    // veritabanına bunun kesinlikle YAZI olduğunu garanti ediyoruz.
 
     @Column(nullable = false, columnDefinition = "VARCHAR(255)")
     private String title;
@@ -52,4 +50,16 @@ public class Event implements Serializable {
 
     @Version
     private Integer version;
+
+    @jakarta.persistence.OneToMany(mappedBy = "event", cascade = jakarta.persistence.CascadeType.REMOVE)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private java.util.List<Seat> seats;
+
+    @jakarta.persistence.OneToMany(mappedBy = "event", cascade = jakarta.persistence.CascadeType.REMOVE)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private java.util.List<Ticket> tickets;
+
+    @jakarta.persistence.OneToMany(mappedBy = "event", cascade = jakarta.persistence.CascadeType.REMOVE)
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private java.util.List<Favorite> favorites;
 }

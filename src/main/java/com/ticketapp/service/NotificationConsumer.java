@@ -29,28 +29,21 @@ public class NotificationConsumer {
             // 1. Gelen JSON'ı Java Nesnesine çevir
             TicketNotificationEvent event = objectMapper.readValue(message, TicketNotificationEvent.class);
 
-            // -----------------------------------------------------------
-            // GÖREV 1: KONSOLA HAVALI RAPOR BAS (Senin İstediğin) 📊
-            // -----------------------------------------------------------
-            System.out.println("=========================================");
-            System.out.println("📬 KAFKA RAPORU GELDİ (İşleniyor...)");
+           /* System.out.println("=========================================");
+            System.out.println("KAFKA RAPORU GELDİ");
             System.out.println("-----------------------------------------");
-            System.out.println("👤 Alan Kişi : " + event.getUsername());
-            System.out.println("🎫 Etkinlik  : " + event.getEventTitle());
-            System.out.println("🔢 Adet      : " + event.getQuantity());
-            System.out.println("💰 Tutar     : " + event.getTotalPrice() + " ₺");
-            System.out.println("📉 Kalan Stok: " + event.getRemainingSeats());
-            System.out.println("🔥 Son 24s   : " + event.getSoldLast24Hours() + " bilet satıldı!");
+            System.out.println("Alan Kişi : " + event.getUsername());
+            System.out.println("Etkinlik  : " + event.getEventTitle());
+            System.out.println("Adet      : " + event.getQuantity());
+            System.out.println("Tutar     : " + event.getTotalPrice() + " ₺");
+            System.out.println("Kalan Stok: " + event.getRemainingSeats());
+            System.out.println("Son 24s   : " + event.getSoldLast24Hours() + " bilet satıldı!");
             System.out.println("=========================================");
-
-            // -----------------------------------------------------------
+*/
             // GÖREV 2: WEBSOCKET İLE CANLI YAYIN 📡
-            // -----------------------------------------------------------
             // Frontend'e "Stok güncellendi" haberi uçur
             messagingTemplate.convertAndSend("/topic/sales", event);
-
-            // -----------------------------------------------------------
-            // 3. --- PDF OLUŞTURMA VE GÖNDERME (YENİ) ---
+            // 3. PDF OLUŞTURMA VE GÖNDERME
 
             // A) PDF'i oluştur (Byte dizisi olarak döner)
             byte[] pdfBytes = pdfService.createTicketPdf(event);

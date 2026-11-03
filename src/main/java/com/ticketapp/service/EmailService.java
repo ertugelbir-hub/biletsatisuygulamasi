@@ -19,13 +19,13 @@ public class EmailService {
     public void sendTicketInfo(String to, String title, String body) {
         try {
             SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom("noreply@ticketapp.com"); // Gönderen (Önemsiz)
+            message.setFrom("noreply@ticketapp.com");
             message.setTo(to);
             message.setSubject(title);
             message.setText(body);
 
             mailSender.send(message);
-            System.out.println("✅ Mailtrap'e mail gönderildi: " + to);
+            /*System.out.println("Mailtrap'e mail gönderildi: " + to);*/
         } catch (Exception e) {
             System.err.println("❌ Mail gönderme hatası: " + e.getMessage());
         }
@@ -45,7 +45,7 @@ public class EmailService {
             helper.addAttachment(pdfName, new ByteArrayResource(pdfData));
 
             mailSender.send(message);
-            System.out.println("✅ PDF'li Mail gönderildi: " + to);
+            /*System.out.println("PDF'li Mail gönderildi: " + to);*/
         } catch (Exception e) {
             System.err.println("❌ PDF Mail gönderme hatası: " + e.getMessage());
         }

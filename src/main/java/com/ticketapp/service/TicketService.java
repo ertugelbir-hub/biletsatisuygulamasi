@@ -50,7 +50,7 @@ public class TicketService {
         this.messagingTemplate = messagingTemplate;
     }
 
-    /** Kaç defa tekrar denesin? Yüksek trafik için 3–5 yeterli */
+    /** Kaç defa tekrar denesin? */
     private static final int MAX_RETRY = 3;
 
     @Transactional
@@ -73,7 +73,7 @@ public class TicketService {
         // Eğer kupon kodu "YILBASI" ise %20 indir
         if ("YILBASI".equals(r.couponCode)) {
             finalPrice = finalPrice.multiply(java.math.BigDecimal.valueOf(0.80));
-            System.out.println("🎄 YILBAŞI İNDİRİMİ UYGULANDI! Yeni Fiyat: " + finalPrice);
+            /*System.out.println("YILBAŞI İNDİRİMİ UYGULANDI! Yeni Fiyat: " + finalPrice);*/
         }
 
         // 1. Durum: Eğer "YILBASI" kuponu kullanılıyorsa sınır 2'dir.
@@ -94,7 +94,7 @@ public class TicketService {
             throw new RuntimeException("Lütfen koltuk seçiniz.");
         }
 
-        // 3) Optimistic locking (Retry Mekanizması - Senin istediğin yapı)
+        // 3) Optimistic locking
         for (int attempt = 1; attempt <= MAX_RETRY; attempt++) {
             try {
                 // Güncel veriyi çekelim
@@ -111,13 +111,13 @@ public class TicketService {
                     }
                 }
 
-                // --- SATIŞ İŞLEMİ ---
+                /** SATIŞ İŞLEMİ */
 
                 // A) Koltukları Dolu Yap
                 for (Seat seat : selectedSeats) {
                     seat.setSold(true);
                     seatRepo.save(seat); // Burada versiyon çakışması olursa catch'e düşer
-
+                }
                 // WebSocket koltuk dolu
                 try {
                     // Frontend'deki SeatMap.jsx burayı dinliyor (/topic/events/{id}/seats)
@@ -126,7 +126,7 @@ public class TicketService {
                     // Socket hatası verirse sistem durmasın, loglasın yeter
                     System.err.println("Socket mesajı gönderilemedi: " + ex.getMessage());
                 }
-                }
+
 
                 // B) Bileti Oluştur
                 Ticket t = new Ticket();
@@ -136,12 +136,10 @@ public class TicketService {
                 t.setQuantity(r.seatIds.size());
                 t.setCreatedAt(LocalDateTime.now());
 
-                // Not: Senin sisteminde stok "total - satılan" olduğu için
-                // event.setCurrentStock() çağırmıyoruz!
 
                 Ticket savedTicket = ticketRepo.save(t);
 
-                // --- KAFKA BİLDİRİM KISMI ---
+                // KAFKA BİLDİRİM KISMI
                 try {
                     // İstatistikleri hesapla
                     int totalSold = ticketRepo.sumQuantityByEventId(e.getId());
@@ -163,7 +161,6 @@ public class TicketService {
                             sold24h
                     );
 
-                    // Producer'a nesneyi gönder (JSON dönüşümü orada yapılacak)
                     notificationProducer.sendNotification(notificationEvent);
 
                 } catch (Exception ex) {
@@ -189,7 +186,7 @@ public class TicketService {
             }
         }
 
-        // Normalde buraya düşmez ama derleyici için:
+
         throw new RuntimeException(ErrorMessages.PURCHASE_FAILED);
 
     }
@@ -223,15 +220,15 @@ public class TicketService {
         // totalSeats'i değiştirmiyoruz; satış sum(quantity) ile hesaplanıyor.
         ticketRepo.deleteById(ticketId);
     }
-    // 👇 DİNAMİK FİYATLANDIRMA MANTIĞI
+    // DİNAMİK FİYATLANDIRMA
     private void checkDynamicPricing(Event event) {
-        // 1. Şu ana kadar o etkinlik için satılan bilet sayısını bul
+        //  Şu ana kadar o etkinlik için satılan bilet sayısını bul
         int totalSold = ticketRepo.sumQuantityByEventId(event.getId());
 
-        // 2. Doluluk oranını hesapla (Örn: 80/100 = 0.8)
+        // Doluluk oranını hesapla (Örn: 80/100 = 0.8)
         double occupancyRate = (double) totalSold / event.getTotalSeats();
 
-        // 3. KURAL: Eğer doluluk %80'i (0.80) geçtiyse zam yap
+        // Eğer doluluk %80'i (0.80) geçtiyse zam yap
         if (occupancyRate >= 0.80) {
             // Mevcut fiyatı al
             java.math.BigDecimal currentPrice = event.getPrice();
@@ -243,7 +240,7 @@ public class TicketService {
             event.setPrice(newPrice);
             eventRepo.save(event);
 
-            System.out.println("📢 DİNAMİK FİYAT: " + event.getTitle() + " %80 doluluğu geçti! Yeni Fiyat: " + newPrice);
+            /*("📢 DİNAMİK FİYAT: " + event.getTitle() + " %80 doluluğu geçti! Yeni Fiyat: " + newPrice);*/
         }
     }
 

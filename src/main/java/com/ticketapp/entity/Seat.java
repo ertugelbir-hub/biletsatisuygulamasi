@@ -19,8 +19,12 @@ public class Seat {
     private LocalDateTime holdExpiresAt;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "event_id")
-    @JsonIgnore // Sonsuz döngü olmasın diye event detayını gizliyoruz
+    @JsonIgnore // Sonsuz döngü olmasın diye
     private Event event;
+    @Version
+    @Column(name = "version", nullable = false)
+    private Integer version = 0;
+
 
     public Seat() {}
 
@@ -29,16 +33,22 @@ public class Seat {
         this.seatNumber = seatNumber;
         this.event = event;
         this.isSold = false;
+        this.version = 0;
     }
 
     // Getter & Setter
     public Long getId() { return id; }
     public String getRowName() { return rowName; }
+    public void setRowName(String rowName) { this.rowName = rowName; }
     public int getSeatNumber() { return seatNumber; }
+    public void setSeatNumber(int seatNumber) { this.seatNumber = seatNumber; }
+
     public boolean isSold() { return isSold; }
     public void setSold(boolean sold) { isSold = sold; }
     public Event getEvent() { return event; }
     public void setEvent(Event event) { this.event = event; }
     public LocalDateTime getHoldExpiresAt() {return holdExpiresAt;}
     public void setHoldExpiresAt(LocalDateTime holdExpiresAt) {this.holdExpiresAt = holdExpiresAt;}
+    public Integer getVersion() { return version; }
+    public void setVersion(Integer version) { this.version = version; }
 }

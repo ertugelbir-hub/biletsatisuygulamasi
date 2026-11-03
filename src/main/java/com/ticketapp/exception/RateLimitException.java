@@ -12,7 +12,7 @@ public class RateLimitException extends RuntimeException {
         this.retryAfter = retryAfter;
     }
 
-    // İşte IntelliJ'nin bulamadığı o metot:
+
     public long getRetryAfter() {
         return retryAfter;
     }

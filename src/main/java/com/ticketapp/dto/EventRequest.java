@@ -27,10 +27,13 @@ public class EventRequest implements Serializable {
     @DecimalMin(value = "0.01",message = "Fiyat 0'dan büyük olmalıdır")
     public BigDecimal price; //boş olamaz min 0.01 olucak
     private String imageUrl;
+    public String description;
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
     // Boş constructor (JSON -> DTO map’lemek için gerekli)
     public EventRequest() {}
-    // (İsteğe bağlı) Tüm alanları alan constructor
+
     public EventRequest(String title, String city, String type, String venue,
                         LocalDateTime dateTime, int totalSeats, BigDecimal price) {
         this.title = title;

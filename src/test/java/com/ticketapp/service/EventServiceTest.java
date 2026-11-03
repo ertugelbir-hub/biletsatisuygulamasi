@@ -3,6 +3,7 @@ package com.ticketapp.service;
 import com.ticketapp.dto.EventRequest;
 import com.ticketapp.entity.Event;
 import com.ticketapp.repository.EventRepository;
+import com.ticketapp.repository.SeatRepository;
 import com.ticketapp.repository.TicketRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,9 +20,12 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,12 +36,14 @@ class EventServiceTest {
 
     @Mock
     private TicketRepository ticketRepository;
+    @Mock
+    private SeatRepository seatRepository;
 
     private EventService eventService;
 
     @BeforeEach
     void setUp() {
-        eventService = new EventService(eventRepository, ticketRepository);
+        eventService = new EventService(eventRepository, ticketRepository, seatRepository);
     }
 
     @Test
@@ -55,6 +61,7 @@ class EventServiceTest {
         Event eventToSave = new Event();
         eventToSave.setId(1L);
         eventToSave.setTitle("Test Event");
+        eventToSave.setTotalSeats(100);
 
         // Mock davranışı
         when(eventRepository.save(any(Event.class))).thenReturn(eventToSave);
@@ -66,6 +73,7 @@ class EventServiceTest {
         assertNotNull(result);
         assertEquals("Test Event", result.getTitle());
         verify(eventRepository).save(any(Event.class));
+        verify(seatRepository, times(100)).save(any());
     }
 
     @Test

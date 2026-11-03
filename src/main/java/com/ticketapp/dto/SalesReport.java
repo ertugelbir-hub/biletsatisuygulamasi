@@ -13,10 +13,10 @@ public class SalesReport implements Serializable {
     public String venue;
     public LocalDateTime dateTime;
     public int totalSeats;
-    public int sold;        // satılan koltuk adedi (quantity toplamı)
-    public int remaining;   // totalSeats - sold
+    public int sold;
+    public int remaining;
     public BigDecimal price;
-    public BigDecimal revenue; // sold * event.price
+    public BigDecimal revenue;
     public int soldLast24Hours;
 
     public SalesReport(Long eventId, String title,String city,String venue,LocalDateTime dateTime, int totalSeats, int sold, int remaining,  BigDecimal price, BigDecimal revenue, int soldLast24Hours) {

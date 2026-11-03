@@ -13,5 +13,4 @@ class TicketAppApplicationTests {
 	@Test
 	void contextLoads() {
 	}
-
 }

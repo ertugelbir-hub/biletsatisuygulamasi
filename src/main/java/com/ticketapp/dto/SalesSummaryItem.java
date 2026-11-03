@@ -9,10 +9,10 @@ public class SalesSummaryItem implements Serializable {
     public Long eventId;
     public String title;
     public int totalSeats;
-    public int sold;       // seçilen tarih aralığında satılan adet
-    public int remaining;  // şu an kalan (totalSeats - allTimeSold)
+    public int sold;
+    public int remaining;
     public BigDecimal price;
-    public BigDecimal revenue; // sold * price
+    public BigDecimal revenue;
 
     // Esnek kurucu: JPQL'den Number gelebilir, null gelebilir.
     public SalesSummaryItem(Long eventId,
@@ -36,15 +36,3 @@ public class SalesSummaryItem implements Serializable {
                 : price.multiply(BigDecimal.valueOf(this.sold)));
     }
 }
-//    }
-//
-//    // (İstersen) eski "int" tabanlı kurucu da kalabilir, ama şart değil:
-//    public SalesSummaryItem(Long eventId, String title, int totalSeats, int sold,
-//                            int remaining, BigDecimal price, BigDecimal revenue) {
-//        this(eventId, title,
-//                Integer.valueOf(totalSeats), Integer.valueOf(sold), Integer.valueOf(remaining),
-//                price, revenue);
-//    }
-//
-//    public SalesSummaryItem() { }
-//}

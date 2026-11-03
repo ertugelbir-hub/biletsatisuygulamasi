@@ -1,22 +1,26 @@
-echo "# Java / Build
-target/
-build/
-*.class
-*.log
-
-# IDE
 .idea/
 *.iml
-out/
-.settings/
 .vscode/
-.classpath
-.project
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+out/
 
-# OS
 .DS_Store
-" > .gitignore
+Thumbs.db
+Desktop.ini
 
-git add .gitignore
-git rebase --continue
-git push -u origin main
+logs/
+*.log
+
+.env
+.env.local
+.env.*.local
+!.env.example
+
+target/
+*.jar
+
+docker-data/

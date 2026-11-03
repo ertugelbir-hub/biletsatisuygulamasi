@@ -8,7 +8,7 @@ import io.github.bucket4j.distributed.proxy.ProxyManager;
 import jakarta.servlet.http.HttpServletRequest;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -18,10 +18,14 @@ import java.time.Duration;
 
 @Aspect
 @Component
+@Profile("!test")
 public class RateLimitAspect {
 
-    @Autowired
-    private ProxyManager<byte[]> proxyManager;
+    private final ProxyManager<byte[]> proxyManager;
+
+    public RateLimitAspect(ProxyManager<byte[]> proxyManager) {
+        this.proxyManager = proxyManager;
+    }
 
     @Before("@annotation(rateLimit)")
     public void doRateLimit(RateLimit rateLimit) {
@@ -40,7 +44,7 @@ public class RateLimitAspect {
                         Refill.intervally(rateLimit.capacity(), Duration.ofMinutes(1))))
                 .build();
 
-        // LİMİT KONTROLÜ (İşte burayı tam bu şekilde bağlıyoruz aga):
+        // LİMİT KONTROLÜ
         io.github.bucket4j.ConsumptionProbe probe = proxyManager.builder()
                 .build(key, specificConfig)
                 .tryConsumeAndReturnRemaining(1);

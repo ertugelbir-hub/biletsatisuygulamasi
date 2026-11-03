@@ -10,8 +10,6 @@ import java.util.List;
 
 @Repository
 public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecificationExecutor<Event> {
-    // JpaSpecificationExecutor sayesinde 'findAll(Specification, Pageable)' metodu otomatik gelir.
-    // Ekstra kod yazmana gerek yok.
     // 1. Yeniye Göre (Etkinlik tarihine göre en yakın olanları getirir)
     List<Event> findAllByOrderByDateTimeAsc();
 

@@ -21,7 +21,7 @@ public class SeedConfig {
                 u.setEmail("admin@example.com");
                 u.setRole("ADMIN");                       // kritik: token’da ROLE_ADMIN olsun
                 userRepo.save(u);
-                System.out.println("Seed -> admin/admin123 oluşturuldu.");
+                /*System.out.println("Seed -> admin/admin123 oluşturuldu.");*/
 
             }
             // USER yoksa oluştur
@@ -32,7 +32,7 @@ public class SeedConfig {
                 u1.setEmail("ayse@example.com");
                 u1.setRole("USER");                       // kritik: token’da ROLE_USER olsun
                 userRepo.save(u1);
-                System.out.println("Seed -> ayse/ayse123 oluşturuldu.");
+                /*System.out.println("Seed -> ayse/ayse123 oluşturuldu.");*/
 
             }
             // USER2 yoksa oluştur
@@ -43,7 +43,7 @@ public class SeedConfig {
                 u2.setEmail("ahmet@example.com");
                 u2.setRole("USER");                       // kritik: token’da ROLE_USER olsun
                 userRepo.save(u2);
-                System.out.println("Seed -> ahmet/ahmet123 oluşturuldu.");
+                /*System.out.println("Seed -> ahmet/ahmet123 oluşturuldu.");*/
 
             }
         };

@@ -3,6 +3,7 @@ package com.ticketapp.service;
 import com.ticketapp.dto.EventRequest;
 import com.ticketapp.dto.SalesReport;
 import com.ticketapp.entity.Event;
+import com.ticketapp.entity.Seat;
 import com.ticketapp.exception.ErrorMessages;
 import com.ticketapp.exception.ResourceNotFoundException;
 import com.ticketapp.repository.EventRepository;
@@ -23,8 +24,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import com.ticketapp.repository.SeatRepository;
-import com.ticketapp.entity.Seat;
 
 @Service
 public class EventService {
@@ -83,6 +82,7 @@ public class EventService {
         e.setDateTime(r.getDateTime());
         e.setTotalSeats(r.totalSeats);
         e.setPrice(r.price);
+        e.setDescription(r.getDescription());
         if (r.getImageUrl() != null && !r.getImageUrl().isBlank()) {
             e.setImageUrl(r.getImageUrl());
         } else {
@@ -95,7 +95,7 @@ public class EventService {
     }
     @Cacheable(value = "events")
     public List<Event> list() {
-        System.out.println("--> Veritabanından çekiliyor...");
+        /*System.out.println("--> Veritabanından çekiliyor...");*/
         return repo.findAll();
     }
     @Caching(evict = {
@@ -112,6 +112,7 @@ public class EventService {
         e.setDateTime(r.getDateTime());
         e.setTotalSeats(r.getTotalSeats());
         e.setPrice(r.getPrice());
+        e.setDescription(r.getDescription());
         if (r.getImageUrl() != null && !r.getImageUrl().isBlank()) {
             e.setImageUrl(enhanceImageUrl(r.getImageUrl()));
         }
@@ -126,7 +127,7 @@ public class EventService {
     }
     @Cacheable(value = "sales_reports", key = "#eventId")
     public SalesReport salesReport(Long eventId) {
-        System.out.println("--> Rapor veritabanından hesaplanıyor... (Cache Yok)");
+        /*System.out.println("--> Rapor veritabanından hesaplanıyor... (Cache Yok)");*/
         Event e = repo.findById(eventId)
                 .orElseThrow(() -> new RuntimeException(ErrorMessages.EVENT_NOT_FOUND));
 
@@ -187,22 +188,22 @@ public class EventService {
         int totalSeats = event.getTotalSeats();
         int seatsPerRow = 10;
         int seatsCreated = 0;
-        char rowChar = 'A';
+        int rowIndex = 0;
         // Kapasite dolana kadar sıra üret
         while (seatsCreated < totalSeats) {
-            String rowName = String.valueOf(rowChar);
+            // Sıra adını hesaplama: A..Z bittiğinde 2A..2Z, 3A..3Z formatına geçer
+            int tier = (rowIndex / 26) + 1;
+            char letter = (char) ('A' + (rowIndex % 26));
+            String rowName = (tier == 1) ? String.valueOf(letter) : (tier + String.valueOf(letter));
 
-            // O sıranın içindeki koltukları üret (1'den 10'a kadar)
             for (int number = 1; number <= seatsPerRow; number++) {
-                // Eğer toplam kapasiteye ulaştıysak döngüyü kır (Örn: 14. koltukta dur)
                 if (seatsCreated >= totalSeats) break;
 
                 Seat seat = new Seat(rowName, number, event);
                 seatRepo.save(seat);
                 seatsCreated++;
             }
-            rowChar++;// Bir sonraki sıraya geç (A -> B -> C...)
-
+            rowIndex++;
         }
     }
 }

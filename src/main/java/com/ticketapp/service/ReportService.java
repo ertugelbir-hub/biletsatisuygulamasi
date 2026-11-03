@@ -28,11 +28,10 @@ import java.util.Locale;
 
 @Service
 public class ReportService {
-    // TL formatlayıcı ( , ve . yerleri TR'ye uygun )
+    // TL formatlayıcı
     private static final DecimalFormatSymbols TR_SYM = new DecimalFormatSymbols(new Locale("tr", "TR"));
     private static final DecimalFormat TL = new DecimalFormat("#,##0.00", TR_SYM);
 
-    //Yeni bir servis oluşturuyoruz: tüm event’leri dolaş, her biri için sold/remaining/revenue hesapla.
     private final EventRepository eventRepo;
     private final TicketRepository ticketRepo;
 
@@ -79,7 +78,7 @@ public class ReportService {
     // C) All time
     @Cacheable(value = "sales_reports", key = "#eventId")
     public SalesReport allTimeSales(Long eventId) {
-        System.out.println("--> (ReportService) Rapor veritabanından hesaplanıyor... 🐢");
+        /*System.out.println("--> (ReportService) Rapor veritabanından hesaplanıyor... ");*/
         var e = eventRepo.findById(eventId)
                 .orElseThrow(() -> new RuntimeException(ErrorMessages.EVENT_NOT_FOUND));
 
@@ -101,9 +100,6 @@ public class ReportService {
 
     }
 
-    /**
-     * Birleşik rapor: tarih aralığı + all-time metrikler tek listede
-     */
     public List<FullSalesReport> full(LocalDateTime from, LocalDateTime to) {
         // Güvenlik: from > to geldiyse takas et
         LocalDateTime f = from;
@@ -156,10 +152,7 @@ public class ReportService {
         return out;
     }
 
-    /**
-     * Excel-dostu CSV (UTF-8 BOM + Türkçe başlıklar).
-     * Mevcut full(from,to) verisini kullanır.
-     */
+
     public byte[] fullCsv(LocalDateTime from, LocalDateTime to) {
         // 1) Veriyi hazırla
         List<FullSalesReport> list = full(from, to);
@@ -198,9 +191,7 @@ public class ReportService {
 
     }
 
-    /**
-     * İndirilecek dosya adını tarih aralığına göre üret (controller kullanacak)
-     */
+
     public String fullCsvFilename(LocalDateTime from, LocalDateTime to) {
         DateTimeFormatter F = DateTimeFormatter.ofPattern("yyyyMMdd-HHmm");
         if (from != null && to != null) {
@@ -211,11 +202,8 @@ public class ReportService {
         }
         return "full-sales-report.csv";
     }
-    // --- SAYFALI FULL RAPOR (Page<FullSalesReport>) ---
+    //SAYFALI FULL RAPOR
 
-    /**
-     * Full raporun sayfalı sürümü: page/size/sort/dir parametresi ile
-     */
     public Page<FullSalesReport> fullPaged(LocalDateTime from, LocalDateTime to,
                                            int page, int size, String sort, String dir) {
         // 1) Sıralama ve sayfalama ayarları
@@ -275,10 +263,10 @@ public class ReportService {
         }
         return "full-sales-report.pdf";
     }
-    //PDFPDFPDFPDFPDPF
 
 
-    /** Full raporu PDF olarak üretir (başlık, tarih aralığı, zebra, toplam satır). */
+
+    /** Full raporu PDF olarak üretir  */
     public byte[] fullPdf(LocalDateTime from, LocalDateTime to) {
         List<FullSalesReport> list = full(from, to);
 
@@ -346,7 +334,7 @@ public class ReportService {
                 addCell(table, TL.format(nvl(r.revenueRange)), td, Element.ALIGN_RIGHT, rowBg);
                 addCell(table, TL.format(nvl(r.revenueAllTime)), td, Element.ALIGN_RIGHT, rowBg);
             }
-// ---    TOPLAM SATIRI ---
+        //  TOPLAM SATIRI
             Font totalFont = new Font(bf, 11, Font.BOLD);
             GrayColor totalBg = new GrayColor(0.90f);
             addSpanCell(table, "TOPLAM", totalFont, Element.ALIGN_RIGHT, totalBg, 2);
@@ -366,7 +354,7 @@ public class ReportService {
         }
     }
 
-    // --- yardımcılar ---
+    //yardımcılar
     private static BigDecimal nvl(BigDecimal v) {
         return v == null ? BigDecimal.ZERO : v;
     }

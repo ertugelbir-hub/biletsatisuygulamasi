@@ -2,6 +2,8 @@ package com.ticketapp.controller;
 
 import com.ticketapp.dto.SalesReport;
 import com.ticketapp.entity.Event;
+import com.ticketapp.repository.EventRepository;
+import com.ticketapp.repository.SeatRepository;
 import com.ticketapp.service.EventService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -14,6 +16,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
@@ -27,6 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = EventController.class)
 @AutoConfigureMockMvc(addFilters = false)
+@ActiveProfiles("test")
 class EventControllerTest {
 
     @Autowired
@@ -34,12 +38,18 @@ class EventControllerTest {
 
     @MockBean
     EventService eventService;
+    @MockBean
+    private SeatRepository seatRepo;
+
+    @MockBean
+    private EventRepository eventRepository;
 
     @MockBean
     com.ticketapp.security.JwtAuthFilter jwtAuthFilter;
 
     @MockBean
     com.ticketapp.security.JwtService jwtService;
+
 
     @Test
     void create_validRequest_returnsEventAnd200() throws Exception {
@@ -117,7 +127,7 @@ class EventControllerTest {
         e.setTotalSeats(50);
         e.setPrice(BigDecimal.valueOf(120));
 
-        Mockito.when(eventService.list())
+        Mockito.when(eventRepository.findAllByOrderByDateTimeAsc())
                 .thenReturn(List.of(e));
 
         mvc.perform(get("/api/events"))

@@ -1,5 +1,6 @@
 package com.ticketapp.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
@@ -12,13 +13,15 @@ public class User implements Serializable {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String username;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String email;
     private String role;
     public User() {}
 
-    public User(String username, String password, String email, String role) {//for the using pratical way
+    public User(String username, String password, String email, String role) {
         this.username = username;
+
         this.password = password;
         this.email = email;
         this.role = role;

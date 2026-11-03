@@ -15,11 +15,11 @@ public class Ticket implements Serializable {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "event_id")
-    private Event event;      // Hangi etkinlik için bilet
+    private Event event;
 
-    private String username;  // Şimdilik basit tutuyoruz
-    private int quantity;     // Kaç adet
-    private LocalDateTime createdAt; // Basit tutalım (ileride LocalDateTime yaparız)
+    private String username;
+    private int quantity;
+    private LocalDateTime createdAt;
     private java.math.BigDecimal price;
 
     public Ticket() {}

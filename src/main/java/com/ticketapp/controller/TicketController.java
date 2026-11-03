@@ -3,6 +3,7 @@ package com.ticketapp.controller;
 import com.ticketapp.dto.PurchaseRequest;
 import com.ticketapp.entity.Seat;
 import com.ticketapp.entity.Ticket;
+import com.ticketapp.repository.SeatRepository;
 import com.ticketapp.service.TicketService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -11,14 +12,14 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
-import com.ticketapp.repository.SeatRepository;
+
 import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 import static com.ticketapp.config.SwaggerExamples.ERROR_RES;
 import static com.ticketapp.config.SwaggerExamples.TICKET_PURCHASE_REQ;
@@ -34,6 +35,12 @@ public class TicketController {
 
     @Autowired
     private SimpMessagingTemplate messagingTemplate;
+
+    @Autowired
+    private com.ticketapp.repository.TicketRepository ticketRepository;
+
+    @Autowired
+    private com.ticketapp.service.PdfService pdfService;
 
     public TicketController(TicketService service) {
         this.service = service;
@@ -89,6 +96,34 @@ public class TicketController {
     public ResponseEntity<?> cancel(@PathVariable Long ticketId, Principal principal) {
         service.cancel(ticketId, principal.getName());
         return ResponseEntity.ok("İptal edildi");
+    }
+    @GetMapping("/{ticketId}/pdf")
+    public ResponseEntity<byte[]> downloadTicketPdf(
+            @PathVariable Long ticketId,
+            Principal principal,
+            org.springframework.security.core.Authentication authentication) {
+
+        // 1. Kullanıcı Admin mi kontrol et
+        boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+
+        // 2. Bileti bul
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() -> new com.ticketapp.exception.ResourceNotFoundException(com.ticketapp.exception.ErrorMessages.TICKET_NOT_FOUND));
+
+        // 3. Admin değilse ve bilet başkasınınsa erişimi engelle (403)
+        if (!isAdmin && !ticket.getUsername().equalsIgnoreCase(principal.getName())) {
+            throw new org.springframework.security.access.AccessDeniedException("Bu bilet için indirme yetkiniz yok.");
+        }
+
+        // 4. PDF üret
+        byte[] pdfBytes = pdfService.createTicketPdf(ticket);
+
+        // 5. Tarayıcıya indirilebilir dosya olarak dön
+        return ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"bilet-" + ticketId + ".pdf\"")
+                .contentType(org.springframework.http.MediaType.APPLICATION_PDF)
+                .body(pdfBytes);
     }
     @Operation(
             summary = "Kullanıcının biletlerini listele",

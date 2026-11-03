@@ -2,10 +2,12 @@ package com.ticketapp.service;
 
 import com.ticketapp.dto.PurchaseRequest;
 import com.ticketapp.entity.Event;
+import com.ticketapp.entity.Seat;
 import com.ticketapp.entity.Ticket;
 import com.ticketapp.entity.User;
 import com.ticketapp.exception.ResourceNotFoundException;
 import com.ticketapp.repository.EventRepository;
+import com.ticketapp.repository.SeatRepository;
 import com.ticketapp.repository.TicketRepository;
 import com.ticketapp.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -14,11 +16,13 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
-import static org.mockito.Mockito.verifyNoInteractions;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -38,12 +42,22 @@ class TicketServiceTest {
     @InjectMocks
     TicketService ticketService;
 
+    @Mock
+    NotificationProducer notificationProducer;
+
+    @Mock
+    SeatRepository seatRepository;
+
+    @Mock
+    SimpMessagingTemplate messagingTemplate;
+
     @Test
     void purchase_whenCapacityEnough_savesTicketAndReturns() {
         // GIVEN
         PurchaseRequest request = new PurchaseRequest();
         request.eventId = 1L;
         request.quantity = 2;
+        request.seatIds = List.of(10L, 11L);
 
         // ✅ Kullanıcıyı da mock'la
         User user = new User();
@@ -65,6 +79,9 @@ class TicketServiceTest {
 
         when(eventRepository.findById(1L)).thenReturn(Optional.of(event));
         when(ticketRepository.sumQuantityByEventId(1L)).thenReturn(10);
+        Seat s1 = new Seat("A", 1, event);
+        Seat s2 = new Seat("A", 2, event);
+        when(seatRepository.findAllById(request.seatIds)).thenReturn(List.of(s1, s2));
 
         // Kaydedilen ticket'a id verelim
         when(ticketRepository.save(any(Ticket.class))).thenAnswer(invocation -> {
@@ -94,6 +111,8 @@ class TicketServiceTest {
         PurchaseRequest request = new PurchaseRequest();
         request.eventId = 1L;
         request.quantity = 5;
+        request.seatIds = List.of(10L, 11L);
+
 
         User user = new User();
         user.setId(1L);
@@ -108,14 +127,17 @@ class TicketServiceTest {
         event.setTotalSeats(10);
 
         when(eventRepository.findById(1L)).thenReturn(Optional.of(event));
-        when(ticketRepository.sumQuantityByEventId(1L)).thenReturn(9);
+        Seat s1 = new Seat("A", 1, event);
+        s1.setSold(true); // Koltuk dolu!
+        Seat s2 = new Seat("A", 2, event);
+        when(seatRepository.findAllById(request.seatIds)).thenReturn(List.of(s1, s2));
 
         // WHEN
         RuntimeException ex = assertThrows(RuntimeException.class,
                 () -> ticketService.purchase(request, "ahmet123"));
 
         // THEN
-        assertTrue(ex.getMessage().startsWith("Yeterli koltuk yok"));
+        assertTrue(ex.getMessage().contains("maalesef dolu"));
         verify(ticketRepository, never()).save(any(Ticket.class));
     }
     /**

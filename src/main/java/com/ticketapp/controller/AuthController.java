@@ -24,36 +24,33 @@ import java.util.Map;
 
 import static com.ticketapp.config.SwaggerExamples.ERROR_RES;
 import static com.ticketapp.config.SwaggerExamples.LOGIN_RES;
-//Spring’de @Valid, kullanıcıdan gelen veriyi (request body) doğrulamak için kullanılır.
-//Yani sen @NotBlank, @Positive, @NotNull gibi kuralları DTO’ya yazarsın,
-//@Valid ise o kuralları aktif hale getirir.
+
 @Tag(name = "Authentication", description = "Kayıt olma ve giriş işlemleri")
 @RestController                                     // SPRING: HTTP istekleri, JSON dönüş
 @RequestMapping("/api/auth")                        // SPRING: bu controller'ın base path'i
 public class AuthController {
 
     private final UserService userService;          // SPRING: Service bean injection
-    private final PasswordEncoder passwordEncoder; // <-- ekledik
-    private final JwtService jwtService;        // <-- alan
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    // SPRING: Constructor Injection — Spring burada UserService'i otomatik verir
+
     public AuthController(UserService userService,
                           PasswordEncoder passwordEncoder
-                          , JwtService jwtService) { // <-- ekledik
+                          , JwtService jwtService) {
         this.userService = userService;
         this.passwordEncoder = passwordEncoder;
-        this.jwtService = jwtService;           // <-- constructor injection
+        this.jwtService = jwtService;
     }
 
     @PostMapping("/register")                       // SPRING: POST /api/auth/register
     public ResponseEntity<String> register(@RequestBody @Valid RegisterRequest req) {
-        // Basit validasyon (boş username/password kabul etmiyoruz)
         if (req.getUsername() == null || req.getUsername().isBlank()
                 || req.getPassword() == null || req.getPassword().isBlank()) {
             return ResponseEntity.badRequest().body("username ve password zorunlu");
         }
 
-        // DTO -> Entity dönüşümü (User nesnesini oluşturuyoruz)
+        // DTO User
         User u = new User(
                 req.getUsername(),
                 req.getPassword(),                   // Not: sade versiyon — şimdilik düz metin
@@ -87,7 +84,7 @@ public class AuthController {
                 || req.getPassword() == null || req.getPassword().isBlank()) {
             return ResponseEntity.badRequest().body("username ve password zorunlu");
         }
-        var maybeUser = userService.findByUsername(req.getUsername()); // Optional<User>
+        var maybeUser = userService.findByUsername(req.getUsername());
         var user = maybeUser.orElse(null);
         if (user == null) {
             return ResponseEntity.status(401).body("Kullanıcı bulunamadı");
@@ -100,7 +97,6 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("token", token));
     }
     @PostMapping("/change-password")
-    // Token ile gelen kullanıcı (Principal) şifresini değiştiriyor
     public ResponseEntity<String> changePassword(@RequestBody Map<String, String> request, java.security.Principal principal) {
         String oldPass = request.get("oldPassword");
         String newPass = request.get("newPassword");

@@ -17,13 +17,13 @@ public class NotificationProducer {
         this.objectMapper = objectMapper;
     }
 
-    // Metod artık String değil, TicketNotificationEvent alıyor
+
     public void sendNotification(TicketNotificationEvent event) {
         try {
             // Nesneyi JSON String'e çevir
             String jsonMessage = objectMapper.writeValueAsString(event);
 
-            System.out.println("📤 [Kafka Producer] İstatistikli mesaj gönderiliyor...");
+           /* System.out.println("[Kafka Producer] İstatistikli mesaj gönderiliyor...");*/
 
             kafkaTemplate.send("notification-topic", jsonMessage);
 

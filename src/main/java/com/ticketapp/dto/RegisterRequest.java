@@ -1,20 +1,8 @@
 package com.ticketapp.dto;
-/**
- * /api/auth/register endpoint'ine gelen JSON'u karşılayan DTO.
- * Controller, @RequestBody ile bu sınıfa otomatik map eder.
- *
- * Örnek JSON:
- * {
- *   "username": "mehmet",
- *   "password": "1234",
- *   "email": "m@example.com",
- *   "role": "CUSTOMER"
- * }
- */
-import jakarta.validation.constraints.*;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import jakarta.validation.constraints.Email;
+
 public class RegisterRequest {
     @NotBlank(message = "Kullanıcı adı zorunludur") public String username;
     @NotBlank(message = "Şifre zorunludur ve 4 ile 64 basamak olmalıdır")
@@ -22,7 +10,7 @@ public class RegisterRequest {
     private String password;
     private String email;
     private String role;
-    // JSON -> Java çevirisi için parametresiz constructor şart
+    // Java çevirisi için parametresiz constructor şart
     public RegisterRequest() {}
 
     //getset

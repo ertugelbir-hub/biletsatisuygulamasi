@@ -30,7 +30,7 @@ public class SeatCleanupService {
         List<Seat> expiredSeats = seatRepository.findAllByHoldExpiresAtBefore(now);
 
         if (!expiredSeats.isEmpty()) {
-            System.out.println("🧹 Temizlik Zamanı: " + expiredSeats.size() + " koltuk boşa düşürülüyor...");
+           /*System.out.println("Temizlik Zamanı: " + expiredSeats.size() + " koltuk boşa düşürülüyor...");*/
 
             for (Seat seat : expiredSeats) {
                 // Eğer koltuk SATILMAMIŞSA ama süresi dolmuşsa serbest bırak
@@ -39,7 +39,6 @@ public class SeatCleanupService {
                     seatRepository.save(seat);
 
                     // Frontend'e haber ver: "Bu koltuk artık boş!"
-                    // Not: isSold=false gönderiyoruz, holdExpiresAt=null olacak
                     messagingTemplate.convertAndSend("/topic/events/" + seat.getEvent().getId() + "/seats", seat);
                 }
             }

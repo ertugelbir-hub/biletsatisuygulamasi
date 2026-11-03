@@ -65,16 +65,16 @@ public class SecurityConfig {
                .anyRequest().authenticated()
             )
 
-            // 4. Hata Yönetimi
+            // Hata Yönetimi
            .exceptionHandling(exception -> exception
                .accessDeniedHandler(accessDeniedHandler())
                .authenticationEntryPoint(authenticationEntryPoint())
             )
 
-            // 5. H2 Console için Frame ayarı
+            // H2 Console için Frame ayarı
            .headers(headers -> headers.frameOptions(frame -> frame.disable()))
 
-            // 6. JWT Filtresini ekle
+            // JWT Filtresini ekle
            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

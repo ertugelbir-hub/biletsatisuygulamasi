@@ -14,6 +14,7 @@ import com.ticketapp.repository.SeatRepository;
 import com.ticketapp.repository.TicketRepository;
 import com.ticketapp.repository.UserRepository;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.Authentication;
@@ -54,7 +55,10 @@ public class TicketService {
     private static final int MAX_RETRY = 3;
 
     @Transactional
-    @CacheEvict(value = "sales_reports", key = "#r.eventId")
+    @Caching(evict = {
+            @CacheEvict(value = "sales_reports", key = "#r.eventId"),
+            @CacheEvict(value = "events", allEntries = true)
+    })
     public Ticket purchase(PurchaseRequest r, String username) {
         // 1) quantity validation
         if (r.quantity <= 0) {
